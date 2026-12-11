@@ -42,6 +42,10 @@ Everything is in English: code, comments, error and validation messages, log mes
 - A back-end change comes with tests in the same change: a new or changed slice gets validator unit tests and integration tests (success, validation errors, and refusal for a user without access). Run the suite before calling the work done and fix what breaks instead of editing the test to match.
 - The front-end has no automated tests yet. Check it with `npm run build` and `npm run lint`.
 
+## Claude workflow (skills)
+
+Skills live in `.claude/skills/` and are run by the user: `/task` (issue with plan and test scenarios, read-only on the code), `/dev <issue>` (branch, implementation, tests, commits, PR; never merges), `/qa <issue or PR> [chrome|playwright]` (runs the scenarios in the browser and comments the result with screenshots on the PR). Screenshots are stored on the `qa-evidence` branch. The Playwright MCP server is configured in `.mcp.json`. Keep the skills and the README section "Working with Claude Code" in sync when the workflow changes.
+
 ## Commands
 
 - Backend (build, run, tests): see [Backend/CLAUDE.md](Backend/CLAUDE.md#commands).

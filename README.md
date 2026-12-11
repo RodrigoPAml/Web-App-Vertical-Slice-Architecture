@@ -126,11 +126,25 @@ In VS Code you can also use the Testing panel, or `dotnet test --filter "FullyQu
 .
 ├── Backend/    # .NET API (Vertical Slice Architecture), database migrations, tests
 ├── FrontEnd/   # React app
+├── .claude/    # Claude Code skills: /task, /dev, /qa (see "Working with Claude Code")
+├── .mcp.json   # Playwright MCP server used by /qa
 ├── README.md   # this file
 └── CLAUDE.md   # guidance for AI coding assistants (also a good summary of the conventions)
 ```
 
 The root [CLAUDE.md](CLAUDE.md) holds the project-wide rules and the access model. Each project has its own `CLAUDE.md` with its conventions: [Backend](Backend/CLAUDE.md) and [FrontEnd](FrontEnd/CLAUDE.md).
+
+## Working with Claude Code
+
+The repository ships three [Claude Code](https://claude.com/claude-code) skills that turn a request into a reviewed pull request. They need the GitHub CLI (`gh auth login`).
+
+| Skill | Use | What it does |
+|-------|-----|--------------|
+| `/task <description>` | Plan | Creates a GitHub issue with context, plan, what to do and test scenarios. Does not touch the code. |
+| `/dev <issue>` | Build | Reads the issue, works on a new branch from the default branch, implements with tests, commits and opens a pull request. Never merges. |
+| `/qa <issue or PR> [chrome\|playwright]` | Test | Runs the issue's scenarios in the browser (Claude in Chrome or the Playwright MCP from `.mcp.json`) and comments the result on the PR with screenshots. Screenshots are stored on the `qa-evidence` branch. |
+
+The pull request is always reviewed and merged by a person.
 
 ## Using it as a template
 
