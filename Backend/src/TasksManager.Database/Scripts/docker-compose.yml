@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: tasks_postgres
+    environment:
+      POSTGRES_DB: tasks
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: tasks123
+    ports:
+      - "5432:5432"
+    volumes:
+      - tasks_pgdata:/var/lib/postgresql/data
+      - ../Migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks -d tasks"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tasks_pgdata:

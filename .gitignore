@@ -1,0 +1,37 @@
+# Build output (.NET)
+[Bb]in/
+[Oo]bj/
+
+# Test output
+TestResults/
+*.trx
+coverage/
+*.coverage
+*.coveragexml
+
+# Visual Studio, Rider and other IDE state
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Dependencies and build output (front-end). FrontEnd/.gitignore covers the rest.
+node_modules/
+dist/
+dist-ssr/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.local
+appsettings.Local.json
+
+# Runtime logs: only files that END in .log. Nothing is ignored by a "log" in its name
+# (LogService.cs, AdminLogs/, V6__create_log_tables.sql, ... are source code).
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
