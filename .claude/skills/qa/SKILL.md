@@ -22,7 +22,7 @@ Everything written (comments, bug reports) is in English.
 1. Read the choice from `$ARGUMENTS`. If it is missing, ask the user once which to use (Chrome or Playwright) before doing anything else.
 2. Make sure the chosen tool is available, and **never silently switch to the other one**:
    - **Chrome** (`mcp__claude-in-chrome__*`): load the tools with ToolSearch (one call, comma-separated select; if only `enable__mcp__claude-in-chrome` shows up, call it first), then read the `chrome-browser` skill guidance. Start with `tabs_context_mcp` and work in a tab you create. It runs in the user's real Chrome with the user's sessions, so stay on `localhost` and close the tabs you opened at the end. The browser time zone and language are the user's and cannot be changed.
-   - **Playwright** (Playwright MCP, configured in `.mcp.json`, tools usually named `mcp__playwright__*`): load the tools with ToolSearch. It runs an isolated browser with a clean profile, so log in with the seeded users. Time zone and locale can only be varied if the MCP was configured for it.
+   - **Playwright** (Playwright MCP, configured in `.mcp.json`, tools usually named `mcp__playwright__*`): load the tools with ToolSearch. It runs an isolated browser with a clean profile, so log in with the seeded users. Its `browser_run_code_unsafe` tool gives a full Playwright `page`, which is how to do the harder parts (see "Playwright techniques" in section 4).
 3. If the chosen tool has no tools in the session, stop and tell the user how to enable it (Chrome: extension installed, logged in, Chrome open, reload the VS Code window; Playwright: reload the window and approve the `playwright` server from `.mcp.json`, check `/mcp`). Offer the other tool as an option and wait for the answer.
 4. Prefer batching actions (`browser_batch` for Chrome) to keep the run fast.
 
@@ -46,6 +46,12 @@ Everything written (comments, bug reports) is in English.
   - Every scenario that runs in the browser gets at least one screenshot taken at the moment that proves the result. Every **failed** scenario also gets a screenshot of the failure, plus the console or network error as text.
   - Chrome: `computer` with `action: screenshot` and `save_to_disk: true` (the result gives the path; copy or move it to the evidence folder with the right name; use `zoom` on a region when only part of the screen matters). Playwright: take the screenshot with the file name inside the evidence folder, or copy the file the tool returns.
   - Capture only what is needed. The screenshot must not show anything unrelated to the test or anything private (for example other tabs, a browser profile menu, real personal data). Seeded and test accounts are fine.
+- **Playwright techniques** (use them instead of marking a scenario Blocked):
+  - Time zone or locale: `page.context().browser().newContext({ timezoneId, locale, viewport, ignoreHTTPSErrors: true, storageState })`, then close the context. Pass `storageState: await page.context().storageState()` from the logged-in page so you do not log in again: the API limits login to 5 per minute and a failed login looks like a timeout on the page.
+  - Data that does not exist locally (old dates, empty or huge lists): rewrite one API response in the browser with `page.route(url, async route => { const resp = await route.fetch(); const json = await resp.json(); /* change json */ await route.fulfill({ response: resp, json }) })`, only for `GET`. The database is not touched; say in the report that the response was altered.
+  - Screenshots: `page.screenshot({ path: '<absolute evidence path>' })` inside `browser_run_code_unsafe` (use a tall viewport such as 1400x1250 so lists are not cut off) or `browser_take_screenshot`. Look at one or two images (Read tool) before publishing, to be sure they show what they should.
+  - Compare in one script: read the relevant API response with `fetch` inside `page.evaluate` and compute what the page should show, next to what it shows.
+  - It writes `.playwright-mcp/` (snapshots, logs) in the workspace root; it is git-ignored, delete it at the end.
 - Also check: console errors and failed network requests during the flow, the access rules (a user without access is refused, hiding UI is not enough: try the API too), and that previously working neighbouring behavior still works.
 - Do not skip a scenario silently. If one cannot be run, mark it **Blocked** and say why.
 - Test data you create stays in the local database; list it in the report. Never delete or edit data you did not create.
@@ -59,7 +65,7 @@ GitHub's CLI cannot attach images to a comment, so the screenshots are stored on
 2. Prepare a separate worktree in the scratchpad directory (not in the repo):
    - If the branch exists: `git fetch origin qa-evidence` then `git worktree add <dir> -B qa-evidence origin/qa-evidence`.
    - Otherwise: `git worktree add --orphan -b qa-evidence <dir>` (git 2.42+). If that is unavailable, make a temporary repo with `git init` in `<dir>`, `git remote add origin <url>` and `git switch -c qa-evidence`.
-3. Copy the evidence folder to `<dir>/pr-<n>/` (replace the folder if the QA is a re-run, or add a `run-2` suffix), then commit with the message in a file (`git commit -F <file>`, never inline quotes; create the file with the Write tool, because PowerShell 5.1 `Set-Content -Encoding utf8` adds a BOM to the first line) and the attribution line from the session's system reminder, and `git push origin qa-evidence`.
+3. Copy the evidence folder to `<dir>/pr-<n>/` (for a re-run or another tool use a subfolder such as `pr-<n>/playwright/`, never overwrite earlier evidence), then commit with the message in a file (`git commit -F <file>`, never inline quotes; create the file with the Write tool, because PowerShell 5.1 `Set-Content -Encoding utf8` adds a BOM to the first line) and the attribution line from the session's system reminder, and `git push origin qa-evidence`.
 4. Remove the worktree (`git worktree remove <dir> --force`). Check the files are served: `gh api repos/<owner>/<repo>/contents/pr-<n>?ref=qa-evidence --jq '.[].name'`.
 5. Image markdown for the comment: `![<description>](https://github.com/<owner>/<repo>/blob/qa-evidence/pr-<n>/<file>?raw=true)` (file name with its real extension). This renders in comments for people who can read the repository, also when it is private.
 
@@ -108,7 +114,7 @@ End the comment with the attribution line required by the session's system remin
 
 ## 7. Clean up
 
-Close the browser tabs you opened (Chrome), stop only the processes you started, remove the temporary worktree, and leave the user's branch and working tree as you found them.
+Close the browser (Chrome: the tabs you opened; Playwright: `browser_close`), stop only the processes you started (stopping `npm run dev` can leave the Vite `node` child listening: check the port and stop that PID if it was free before), delete `.playwright-mcp/`, remove the temporary worktree, and switch back to the branch the user was on before `gh pr checkout`, leaving the working tree as you found it.
 
 ## 8. Final message
 

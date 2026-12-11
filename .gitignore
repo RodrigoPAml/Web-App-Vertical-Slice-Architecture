@@ -35,3 +35,6 @@ appsettings.Local.json
 # OS files
 .DS_Store
 Thumbs.db
+
+# Playwright MCP output (snapshots, logs)
+.playwright-mcp/
