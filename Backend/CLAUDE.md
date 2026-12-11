@@ -52,6 +52,7 @@ The exception is a small, generic, stable lookup that many screens need as-is, s
 
 ## Commands
 
+- Features arrive through the skills `/task` (issue with plan and test scenarios) and `/dev` (implementation with the tests described here); `/qa` then checks the pull request (see "Claude workflow" in the root [../CLAUDE.md](../CLAUDE.md)).
 - Build: `dotnet build TasksManager.slnx`
 - Run API: use the "Back-end (API)" launch config in `.vscode/launch.json`.
 - Tests, from `Backend/`:

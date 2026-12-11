@@ -44,7 +44,13 @@ Everything is in English: code, comments, error and validation messages, log mes
 
 ## Claude workflow (skills)
 
-Skills live in `.claude/skills/` and are run by the user: `/task` (issue with plan and test scenarios, read-only on the code), `/dev <issue>` (branch, implementation, tests, commits, PR; never merges), `/qa <issue or PR> [chrome|playwright]` (runs the scenarios in the browser and comments the result with screenshots on the PR). Screenshots are stored on the `qa-evidence` branch. The Playwright MCP server is configured in `.mcp.json`. Keep the skills and the README section "Working with Claude Code" in sync when the workflow changes.
+Work goes through three skills in `.claude/skills/`, always started by the user (they are never run automatically), in this order: `/task` → `/dev` → `/qa`. They need the GitHub CLI (`gh auth login`).
+
+- `/task <description>`: reads the code and creates a GitHub issue (context, what to do, plan, out of scope, test scenarios, notes). Read-only on the code: no branch, no commit.
+- `/dev <issue>`: reads the issue, creates `<type>/<n>-<slug>` from the default branch (never commits on it), implements following this file and the project's `CLAUDE.md`, adds tests, commits in small Conventional Commits that reference the issue (`Refs #n`), runs the build, lint and tests, and opens a pull request with `Closes #n`. It never merges, approves or closes the PR. If the issue has no clear scope or scenarios it stops and asks for `/task` first.
+- `/qa <issue or PR> [chrome|playwright]`: checks out the PR, runs the issue's test scenarios in the browser against the local environment only (Claude in Chrome, or the Playwright MCP configured in `.mcp.json`; it never switches tool silently), and comments on the PR which scenarios passed, failed or were blocked, with screenshots. It reports bugs, it does not fix them, and it never approves or merges. Screenshots are stored on the `qa-evidence` branch (`pr-<n>/`), which only holds QA images.
+
+Rules for editing the skills: write issue, commit and PR text in English; keep the skills generic like the rest of the template; when the workflow changes, update the skills, this section and the README section "Working with Claude Code" together.
 
 ## Commands
 

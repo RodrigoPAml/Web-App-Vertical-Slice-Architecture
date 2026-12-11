@@ -136,15 +136,40 @@ The root [CLAUDE.md](CLAUDE.md) holds the project-wide rules and the access mode
 
 ## Working with Claude Code
 
-The repository ships three [Claude Code](https://claude.com/claude-code) skills that turn a request into a reviewed pull request. They need the GitHub CLI (`gh auth login`).
+The repository ships three [Claude Code](https://claude.com/claude-code) skills, in `.claude/skills/`, that take a request from idea to a tested pull request. You start each one yourself, in this order:
 
-| Skill | Use | What it does |
-|-------|-----|--------------|
-| `/task <description>` | Plan | Creates a GitHub issue with context, plan, what to do and test scenarios. Does not touch the code. |
-| `/dev <issue>` | Build | Reads the issue, works on a new branch from the default branch, implements with tests, commits and opens a pull request. Never merges. |
-| `/qa <issue or PR> [chrome\|playwright]` | Test | Runs the issue's scenarios in the browser (Claude in Chrome or the Playwright MCP from `.mcp.json`) and comments the result on the PR with screenshots. Screenshots are stored on the `qa-evidence` branch. |
+```
+/task  →  GitHub issue  →  /dev  →  pull request  →  /qa  →  QA report on the PR  →  you review and merge
+```
 
-The pull request is always reviewed and merged by a person.
+| Skill | Step | What it does |
+|-------|------|--------------|
+| `/task <description>` | Plan | Reads the code and creates a GitHub issue with context, what to do, a technical plan, what is out of scope and test scenarios. It does not touch the code. |
+| `/dev <issue number>` | Build | Reads the issue, creates a branch from the default branch, implements it with tests, commits in small steps (Conventional Commits, `Refs #n`) and opens a pull request (`Closes #n`). It never merges. |
+| `/qa <issue or PR number> [chrome\|playwright]` | Test | Runs the issue's test scenarios in the browser against your local environment and comments on the pull request what passed, failed or was blocked, with screenshots. It reports bugs, it does not fix them. |
+
+Examples:
+
+```
+/task let users filter tasks by assignee on a board
+/dev 12
+/qa 13 playwright
+```
+
+**Requirements**
+
+- The [GitHub CLI](https://cli.github.com/) signed in to the repository (`gh auth login`).
+- For `/qa`, one of the two browser tools:
+  - **Playwright**: configured in [`.mcp.json`](.mcp.json) and started with `npx`, so only Node.js is needed. Claude Code asks you to approve the server the first time (check it with `/mcp`).
+  - **Claude in Chrome**: the browser extension, signed in, with Chrome open.
+- For `/qa`, the app running locally (the skill reuses what is running or starts the API and the front-end itself) and Postgres up. It only ever tests against `localhost`.
+
+**Good to know**
+
+- The pull request is always reviewed and merged by a person. No skill merges, approves or closes anything.
+- `/qa` stores its screenshots on a branch called `qa-evidence` (folder `pr-<number>/`) and links them from the comment. The branch only holds images: delete it with `git push origin --delete qa-evidence` when you no longer need them.
+- `/qa` can pick the time zone and language in Playwright, so date and time scenarios can be tested in several zones. Claude in Chrome uses your own browser settings.
+- The tests it creates stay in your local database (for example a task named after the PR).
 
 ## Using it as a template
 
@@ -152,3 +177,4 @@ The pull request is always reviewed and merged by a person.
 2. Replace the seeded admin user and the database credentials.
 3. Keep the contract in sync: the front-end `types/` mirror the back-end request and response models, so a model change means updating both sides.
 4. Add features as new slices, each with its unit and integration tests (see "Running the tests"), and keep the back-end and the front-end free of shared code.
+5. Keep or adapt the Claude Code skills (see "Working with Claude Code"): they are generic, but they read your `CLAUDE.md` files, so update those first. Remove `.mcp.json` if you do not use Playwright, and the `qa-evidence` branch if you start from a fresh repository.

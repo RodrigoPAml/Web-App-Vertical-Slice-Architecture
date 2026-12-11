@@ -35,3 +35,4 @@ From `FrontEnd/`:
 - `npm run build`: type-check and production build.
 - `npm run lint`: ESLint. A few `react-refresh` warnings are known and accepted.
 - `npx tsc --noEmit`: quick type check.
+- The front-end has no automated tests: the scenarios of an issue are checked in the browser by the `/qa` skill (see "Claude workflow" in the root [../CLAUDE.md](../CLAUDE.md)).
