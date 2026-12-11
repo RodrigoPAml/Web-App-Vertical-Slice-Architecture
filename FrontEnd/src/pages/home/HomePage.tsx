@@ -84,7 +84,7 @@ const OTHER_COLOR = '#9ca3af'
 
 function weekday(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short' })
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short' })
 }
 
 function Empty({ children }: { children: string }) {
@@ -95,7 +95,7 @@ export default function HomePage() {
   const { user } = useAuth()
   const { data, loading, error } = useAsync(() => dashboardService.get(), [])
   const firstName = user?.name.trim().split(/\s+/)[0] ?? ''
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })
 
   const totals = data?.totals ?? { total: 0, inProgress: 0, done: 0, boards: 0 }
   const byStep = data?.byStep ?? []
