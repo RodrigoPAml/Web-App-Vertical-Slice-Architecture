@@ -19,6 +19,14 @@ The domain is intentionally generic, with no business rules of its own, so you c
 
 Two profiles exist. An **admin** sees and edits every board. A **normal user** only sees the boards they were given access to (the creator of a board gets write access automatically).
 
+<img width="1893" height="942" alt="1" src="https://github.com/user-attachments/assets/1677a348-1655-4d01-96cd-e62d0c368dd6" />
+
+<img width="1907" height="940" alt="2" src="https://github.com/user-attachments/assets/70626274-3951-47ab-bbbf-0809c546878e" />
+<img width="1910" height="945" alt="3" src="https://github.com/user-attachments/assets/70a4990d-03ad-4e48-b517-d59aa4ad2089" />
+
+
+
+
 ## Vertical Slice Architecture
 
 Instead of layers (controllers, services, repositories spread across the project), the back-end is organized **by feature**. Everything one use case needs lives together in a single folder, a *slice*:
