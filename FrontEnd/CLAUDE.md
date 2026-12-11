@@ -23,6 +23,7 @@ React 19 + TypeScript + Vite + Tailwind CSS 4 + React Router 7 + React Hook Form
 - **Dropdowns:** use `components/ui/Menu`, which renders in a portal with a high z-index so scrolling containers never clip it.
 - **Admin lists** (Users, Logs, HTTP requests): collapsible `FilterPanel`, table inside a rounded card, `Pagination`, details or forms in a `Modal`. Filter changes go back to page 1.
 - **Charts:** hand-built SVG, no chart library. Colors come from a validated palette; every chart has an empty state.
+- **Dates:** API timestamps are UTC without an offset (`2026-12-11T10:00:00`). Format them only through `utils/formatters` (`formatDateTime`, `formatRelative`, `parseServerDate`), never with `new Date(value)` directly, or they are read as local time. Date-only values (`DueDate`) use `formatDueDate`/`getDueStatus`.
 - **Security:** hiding UI is only a convenience. The API enforces admin and board access.
 - No shared code with `Backend/`.
 
