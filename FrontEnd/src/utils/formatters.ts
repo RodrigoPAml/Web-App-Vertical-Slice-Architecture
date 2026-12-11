@@ -1,13 +1,26 @@
+const HAS_TIME = /T\d{2}:\d{2}/
+const HAS_OFFSET = /(Z|[+-]\d{2}(:?\d{2})?)$/i
+
+/**
+ * Parses a timestamp sent by the API. The API stores UTC without an offset
+ * ("2026-12-11T10:00:00"), which `new Date` would read as local time, so a missing offset means UTC.
+ * Date-only values ("YYYY-MM-DD") are not timestamps and are left alone (see `parseDateOnly`).
+ */
+export function parseServerDate(value: string): Date {
+  const utc = HAS_TIME.test(value) && !HAS_OFFSET.test(value) ? `${value}Z` : value
+  return new Date(utc)
+}
+
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '-'
-  const d = new Date(value)
+  const d = parseServerDate(value)
   return Number.isNaN(d.getTime()) ? value : d.toLocaleString()
 }
 
 /** "just now", "5 min ago", "3 h ago", "2 d ago"; falls back to the date after a week. */
 export function formatRelative(value: string | null | undefined): string {
   if (!value) return '-'
-  const d = new Date(value)
+  const d = parseServerDate(value)
   if (Number.isNaN(d.getTime())) return value
   const seconds = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000))
   if (seconds < 60) return 'just now'
